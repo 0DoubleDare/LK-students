@@ -21,6 +21,10 @@ class ProfileController extends Controller
 
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
+        if ($request->user()->role === 'user') {
+            abort(403, 'Курсантам запрещено менять данные профиля.');
+        }
+
         $request->user()->fill($request->validated());
 
         if ($request->user()->isDirty('email')) {
