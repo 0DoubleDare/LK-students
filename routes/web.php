@@ -1,56 +1,47 @@
 <?php
 
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Curator\StudentProfileController;
+use App\Http\Controllers\Sergeant\AvatarModerationController;
+use App\Http\Controllers\ScheduleController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return redirect()->route('login');
 });
 
+// Роуты авторизации от Breeze (логин, регистрация, сброс пароля)
 require __DIR__.'/auth.php';
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::middleware(['auth'])->group(function () {
 
+    // Главная страница
+    Route::get('/dashboard', function () {
+        return view('dashboard');
+    })->name('dashboard');
 
-// Профиль курсанта (только просмотр)
-Route::get('/profile', function () {
-    return view('profile.show');
-})->middleware('auth')->name('profile.show');
+    // Профиль (Breeze)
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-// Загрузка аватарки
-Route::get('/avatar/upload', function () {
-    return view('avatar.upload');
-})->middleware('auth')->name('avatar.upload');
+    // Загрузка аватарки (вешаем на метод, который мы только что добавили в ProfileController)
+ Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar');
+    // Таблица расписаний экзаменов
+    Route::get('/schedules/schedule', [ScheduleController::class, 'index'])->name('schedule.index');
 
-Route::post('/avatar/upload', [App\Http\Controllers\AvatarController::class, 'store'])
-    ->middleware('auth')
-    ->name('avatar.store');
+    // ПАНЕЛЬ КУРАТОРА (Добавили role:curator, чтобы курсант получил 403!)
+    Route::middleware('role:curator')->prefix('curator')->group(function () {
+        Route::get('/students', [StudentProfileController::class, 'index'])->name('curator.students.index');
+        Route::get('/students/{user}/edit', [StudentProfileController::class, 'edit'])->name('curator.students.edit');
+        Route::put('/students/{user}', [StudentProfileController::class, 'update'])->name('curator.students.update');
+    });
 
+    // ПАНЕЛЬ СТАРШИНЫ (Добавили role:sergeant)
+    Route::middleware('role:sergeant')->prefix('sergeant')->group(function () {
+        Route::get('/avatars', [AvatarModerationController::class, 'index'])->name('sergeant.avatars.index');
+        Route::post('/avatars/{user}/approve', [AvatarModerationController::class, 'approve'])->name('sergeant.avatars.approve');
+        Route::post('/avatars/{user}/reject', [AvatarModerationController::class, 'reject'])->name('sergeant.avatars.reject');
+    });
 
-// Модерация аватарок (только для старшины)
-Route::get('/sergeant/avatars', [App\Http\Controllers\Sergeant\AvatarModerationController::class, 'index'])
-    ->name('sergeant.avatars.index');
-
-Route::post('/sergeant/avatars/{user}/approve', [App\Http\Controllers\Sergeant\AvatarModerationController::class, 'approve'])
-    ->name('sergeant.avatars.approve');
-
-Route::post('/sergeant/avatars/{user}/reject', [App\Http\Controllers\Sergeant\AvatarModerationController::class, 'reject'])
-    ->name('sergeant.avatars.reject');
-
-
-// Панель куратора (только для curator и admin)
-Route::get('/curator/students', [App\Http\Controllers\Curator\StudentProfileController::class, 'index'])
-    ->middleware('auth')
-    ->name('curator.students.index');
-
-Route::get('/curator/students/{user}/edit', [App\Http\Controllers\Curator\StudentProfileController::class, 'edit'])
-    ->middleware('auth')
-    ->name('curator.students.edit');
-
-Route::put('/curator/students/{user}', [App\Http\Controllers\Curator\StudentProfileController::class, 'update'])
-    ->middleware('auth')
-    ->name('curator.students.update');
-
-// Таблица раписаний экзаменов и дифференцированных зачётов
-Route::get('/schedules/schedule', [App\Http\Controllers\ScheduleController::class, 'index']);
+});
