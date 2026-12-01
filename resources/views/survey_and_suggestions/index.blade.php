@@ -6,6 +6,8 @@
     <title>Document</title>
 </head>
 <body>
-    {{ $msg }}
+    <h1 style="color: aquamarine; text-align: center;">
+        {{ $msg }}
+    </h1>
 </body>
 </html>
