@@ -55,20 +55,19 @@ class CadetSystemTest extends TestCase
         ]);
     }
 
-    public function test_avatar_moderation_logic(): void
+       public function test_avatar_moderation_logic(): void
     {
         Storage::fake('public');
-        $file = UploadedFile::fake()->image('avatar.jpg');
+        $file = UploadedFile::fake()->create('avatar.jpg', 100, 'image/jpeg');
 
-        // Курсант грузит аву
         $cadet = User::factory()->create(['role' => 'user']);
-        $this->actingAs($cadet)->post('/avatar/upload', ['avatar' => $file]);
+        $response = $this->actingAs($cadet)->post('/profile/avatar', ['avatar' => $file]);
 
+        $response->assertStatus(302); // Проверяем, что нас не выкинуло в 404
         $this->assertEquals('pending', $cadet->fresh()->avatar_status);
 
-        // Старшина грузит аву
         $sergeant = User::factory()->create(['role' => 'sergeant']);
-        $this->actingAs($sergeant)->post('/avatar/upload', ['avatar' => $file]);
+        $this->actingAs($sergeant)->post('/profile/avatar', ['avatar' => $file]);
 
         $this->assertEquals('approved', $sergeant->fresh()->avatar_status);
     }
