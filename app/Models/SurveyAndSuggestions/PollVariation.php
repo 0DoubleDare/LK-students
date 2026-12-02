@@ -10,6 +10,5 @@ class PollVariation extends Model
     protected $fillable = [
         'appeal_poll_id',
         'content',
-        'updated_at',
     ];
 }

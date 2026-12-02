@@ -8,8 +8,7 @@ class PollAnswer extends Model
 {
     protected $table = 'poll_answers';
     protected $fillable = [
-        'answer_poll_id',
+        'answer_poll_variant',
         'user_id',
-        'updated_at',
     ];
 }
