@@ -45,4 +45,6 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/avatars/{user}/reject', [AvatarModerationController::class, 'reject'])->name('sergeant.avatars.reject');
     });
 
+    // Электронный старшинский журнал
+    require __DIR__.'/journal.php';
 });
