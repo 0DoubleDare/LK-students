@@ -17,5 +17,25 @@ jobs:
           extensions: mbstring openssl pdo pdo_mysql curl intl gd zip dom mysqli bcmath filter tokenizer session
           coverage: none
 
+      - name: Install composer deps
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Create sqlite db
+        run: touch database/database.sqlite
+
+      - name: Clear cache
+        run: | 
+          rm -rf bootstrap/cache
+          php artisan optimize:clear
+
+
+      - name: Run tests
+        env: 
+          APP_ENV: testing
+          APP_KEY: base64:kpptlWyWAhSbFiPabLC6MBWM1RMt0XNMdth/oiTrVuQ=
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ":memory:"
+        run: php artisan test
+
       
     
