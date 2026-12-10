@@ -18,6 +18,7 @@ jobs:
 
   build:
     needs: test
+    if: github.event_name == 'push'
     permissions:
       contents: read
       packages: write
