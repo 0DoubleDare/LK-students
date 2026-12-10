@@ -23,6 +23,8 @@ jobs:
       - name: Create sqlite db
         run: touch database/database.sqlite
 
+      - name: Cope .env
+        run: cp .env.example .env
       # - name: Clear cache
       #   run: | 
       #     rm -f bootstrap/cache/*
