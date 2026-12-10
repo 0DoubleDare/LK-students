@@ -1,0 +1,8 @@
+name: Deploy on the server
+
+on:
+  workflow_call:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
