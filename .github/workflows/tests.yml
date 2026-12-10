@@ -23,9 +23,10 @@ jobs:
       - name: Create sqlite db
         run: touch database/database.sqlite
 
-      - name: Clear cache
-        run: | 
-          php artisan optimize:clear
+      # - name: Clear cache
+      #   run: | 
+      #     rm -f bootstrap/cache/*
+      #     php artisan optimize:clear
 
 
       - name: Run tests
