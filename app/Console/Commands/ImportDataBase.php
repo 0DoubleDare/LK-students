@@ -32,10 +32,24 @@ class ImportDataBase extends Command
         $mysqlBin = env('DB_MYSQL_BIN');
 
         if(!$mysqlBin){
-            if(file_exists('C:\OSPanel\modules\MySQL-8.4\bin\mysql.exe')) {
+            if(file_exists('C:\OSPanel\modules\MySQL-8.4\bin\mysql.exe')){
                 $mysqlBin = 'C:\OSPanel\modules\MySQL-8.4\bin\mysql.exe';
+            }elseif(file_exists('C:\OSPanel\modules\MySQL-8.0\bin\mysql.exe')){
+                $mysqlBin = 'C:\OSPanel\modules\MySQL-8.0\bin\mysql.exe';
+            }elseif(file_exists('C:\OSPanel\modules\MariaDB-10.8\bin\mysql.exe')){
+                $mysqlBin = 'C:\OSPanel\modules\MySQL-8.0\bin\mysql.exe';
+            }elseif(file_exists('C:\OSPanel\modules\MariaDB-11.4\bin\mysql.exe')){
+                $mysqlBin = 'C:\OSPanel\modules\MySQL-8.0\bin\mysql.exe';
+            }elseif(file_exists('C:\OSPanel\modules\MariaDB-10.5\bin\mysql.exe')){
+                $mysqlBin = 'C:\OSPanel\modules\MySQL-8.0\bin\mysql.exe';
+            }elseif(file_exists('C:\OSPanel\modules\MariaDB-10.11\bin\mysql.exe')){
+                $mysqlBin = 'C:\OSPanel\modules\MariaDB-10.5\bin\mysql.exe';
+            }elseif(file_exists('C:\OSPanel\modules\MariaDB-10.4\bin\mysql.exe')){
+                $mysqlBin = 'C:\OSPanel\modules\MariaDB-10.4\bin\mysql.exe';
+            }elseif(file_exists('C:\OSPanel\modules\MariaDB-10.3\bin\mysql.exe')){
+                $mysqlBin = 'C:\OSPanel\modules\MariaDB-10.3\bin\mysql.exe';
             }else{
-                $this->error('Не найден клиент MySQL');
+                $this->error('Не найден клиент MySQL/MariaDB');
                 return self::FAILURE;
             }
         }
