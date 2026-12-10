@@ -13,9 +13,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build and publish Docker Image to GitHub Container Registry
-        uses: TCPShield/gp-docker-action@1.1.13
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          image-name: lk-students-practise
-          image-tag: latest-dev
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/lk-students-practise
+          tags: |
+            type=raw,value=latest-dev
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
