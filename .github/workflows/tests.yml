@@ -25,7 +25,6 @@ jobs:
 
       - name: Clear cache
         run: | 
-          rm -f bootstrap/cache/*
           php artisan optimize:clear
 
 
