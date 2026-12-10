@@ -1,0 +1,17 @@
+name: Build docker image
+
+on:
+  workflow_call:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and publish Docker Image to GitHub Container Registry
+        uses: TCPShield/gp-docker-action@1.1.13
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          image-name: lk-students-practise
+          image-tag: latest-dev
