@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Личный кабинет курсанта
+            {{ Auth::user()->role === 'study_office' ? 'Панель учебного отделения' : 'Личный кабинет курсанта' }}
         </h2>
     </x-slot>
 
@@ -11,45 +11,93 @@
                 <h3 class="text-lg font-bold mb-6">Добро пожаловать, {{ Auth::user()->name }}!</h3>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {{-- Мой профиль --}}
-                    <a href="{{ route('profile.show') }}" class="block p-6 bg-blue-50 rounded-lg hover:bg-blue-100 transition">
+
+                    {{-- 1. Мой профиль --}}
+                    <a href="{{ route('profile.edit') }}" class="block p-6 bg-blue-50 rounded-lg hover:bg-blue-100 transition">
                         <h4 class="font-semibold text-lg mb-2">Мой профиль</h4>
-                        <p class="text-sm text-gray-600">ФИО, дата рождения, курс, группа</p>
+                        <p class="text-sm text-gray-600">ФИО, группа, аватарка и смена пароля</p>
                     </a>
 
-                    {{-- Загрузить аватарку --}}
-                    <a href="{{ route('avatar.upload') }}" class="block p-6 bg-green-50 rounded-lg hover:bg-green-100 transition">
-                        <h4 class="font-semibold text-lg mb-2">Загрузить аватарку</h4>
-                        <p class="text-sm text-gray-600">Загрузка на модерацию старшине</p>
+                    {{-- 2. Учебное расписание (для всех) --}}
+                    <a href="{{ route('study-schedule.index') }}" class="block p-6 bg-sky-50 rounded-lg hover:bg-sky-100 transition border border-sky-200">
+                        <h4 class="font-semibold text-lg mb-2">Учебное расписание</h4>
+                        <p class="text-sm text-gray-600">Занятия на сегодня, текущую неделю и две недели, кабинеты</p>
                     </a>
 
+                    {{-- 2.1. Панель расписания для учебной части --}}
+                    @if(in_array(Auth::user()->role, ['study_office', 'admin'], true))
+                        <a href="{{ route('study-schedule.manage') }}" class="block p-6 bg-blue-50 rounded-lg hover:bg-blue-100 transition border border-blue-200">
+                            <h4 class="font-semibold text-lg mb-2">Загрузка расписания</h4>
+                            <p class="text-sm text-gray-600">Импорт Excel на 2 недели, назначение кабинетов, правка пар</p>
+                        </a>
+                    @endif
+
+                    {{-- 2.2. Расписание экзаменов --}}
+                    <a href="{{ route('schedule.index') }}" class="block p-6 bg-orange-50 rounded-lg hover:bg-orange-100 transition border border-orange-200">
+                        <h4 class="font-semibold text-lg mb-2">Расписание экзаменов</h4>
+                        <p class="text-sm text-gray-600">Расписание экзаменов и дифференцированных зачётов</p>
+                    </a>
+
+                    {{-- 2.5. Старшинский журнал / Справки и рапорты --}}
+                    @if(in_array(Auth::user()->role, ['sergeant', 'curator', 'commander', 'admin'], true))
+                        <a href="{{ route('journal.index') }}" class="block p-6 bg-green-50 rounded-lg hover:bg-green-100 transition border border-green-200">
+                            <h4 class="font-semibold text-lg mb-2">Старшинский журнал</h4>
+                            <p class="text-sm text-gray-600">Посещаемость, справки и рапорты</p>
+                        </a>
+                    @else
+                        <a href="{{ route('journal.documents.index') }}" class="block p-6 bg-green-50 rounded-lg hover:bg-green-100 transition border border-green-200">
+                            <h4 class="font-semibold text-lg mb-2">Справки и рапорты</h4>
+                            <p class="text-sm text-gray-600">Загрузка и статус моих документов</p>
+                        </a>
+                    @endif
+
+                    {{-- Опросы и предложения (Добавили для всех) --}}
+                    <a dusk="open-appeals-index-btn" href="{{ route('appeals.index') }}" class="block p-6 bg-blue-50 rounded-lg hover:bg-blue-100 transition">
+                        <h4 class="font-semibold text-lg mb-2">Опросы и предложения</h4>
+                        <p class="text-sm text-gray-600">Предложения по улучшению и опросы группы</p>
+                    </a>
+
+                    {{-- 3. Панель старшины --}}
                     @if(Auth::user()->role === 'sergeant' || Auth::user()->role === 'admin')
-    <a href="{{ route('sergeant.avatars.index') }}" class="block p-6 bg-purple-50 rounded-lg hover:bg-purple-100 transition border border-purple-200">
-        <h4 class="font-semibold text-lg mb-2">Модерация аватарок</h4>
-        <p class="text-sm text-gray-600">Одобрить или отклонить аватарки курсантов</p>
-    </a>
-@endif
+                        <a href="{{ route('sergeant.avatars.index') }}" class="block p-6 bg-purple-50 rounded-lg hover:bg-purple-100 transition border border-purple-200">
+                            <h4 class="font-semibold text-lg mb-2">Модерация аватарок</h4>
+                            <p class="text-sm text-gray-600">Одобрить или отклонить аватарки курсантов</p>
+                        </a>
+                    @endif
+
+                    {{-- 4. Панель куратора --}}
                     @if(Auth::user()->role === 'curator' || Auth::user()->role === 'admin')
-    <a href="{{ route('curator.students.index') }}" class="block p-6 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition border border-indigo-200">
-        <h4 class="font-semibold text-lg mb-2">Управление курсантами</h4>
-        <p class="text-sm text-gray-600">Заполнить ФИО, группу, курс</p>
-    </a>
-@endif
-                    {{-- Статус аватарки --}}
-                    <div class="block p-6 bg-gray-50 rounded-lg">
-                        <h4 class="font-semibold text-lg mb-2">Статус аватарки</h4>
-                        <p class="text-sm text-gray-600">
-                            @if(Auth::user()->avatar_status === 'none')
-                                <span class="text-gray-500">Не загружена</span>
-                            @elseif(Auth::user()->avatar_status === 'pending')
-                                <span class="text-yellow-600">На модерации</span>
-                            @elseif(Auth::user()->avatar_status === 'approved')
-                                <span class="text-green-600">Одобрена</span>
-                            @elseif(Auth::user()->avatar_status === 'rejected')
-                                <span class="text-red-600">Отклонена</span>
-                            @endif
-                        </p>
-                    </div>
+                        <a href="{{ route('curator.students.index') }}" class="block p-6 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition border border-indigo-200">
+                            <h4 class="font-semibold text-lg mb-2">Управление курсантами</h4>
+                            <p class="text-sm text-gray-600">Заполнить ФИО, группу, курс</p>
+                        </a>
+                    @endif
+
+                    {{-- 5. Модерация достижений (классный руководитель, со счётчиком заявок) --}}
+                    <x-curator.achievement-moderation-card />
+
+                    {{-- 6. МОИ ЗАЯВКИ НА СПРАВКИ (Только для курсанта) --}}
+                    @if(Auth::user()->role === 'user')
+                        <a href="{{ route('student.requests.index') }}" class="block p-6 bg-green-50 rounded-lg hover:bg-green-100 transition border border-green-200">
+                            <h4 class="font-semibold text-lg mb-2">Мои заявки</h4>
+                            <p class="text-sm text-gray-600">Заказ справок и отслеживание статуса</p>
+                        </a>
+                    @endif
+
+                    {{-- 7. ЗАЯВКИ НА СПРАВКИ (Только для учебного отделения) --}}
+                    @if(Auth::user()->role === 'study_office')
+                        <a href="{{ route('study-office.requests.index') }}" class="block p-6 bg-teal-50 rounded-lg hover:bg-teal-100 transition border border-teal-200">
+                            <h4 class="font-semibold text-lg mb-2">Заявки на справки</h4>
+                            <p class="text-sm text-gray-600">Обработка заявок курсантов, выдача PDF и отказы</p>
+                        </a>
+                    @endif
+
+                    {{-- 8. Расписание звонков --}}
+                    <a href="{{ route('bells.templates.index') }}" class="block p-6 bg-indigo-50 border border-indigo-100 rounded-lg hover:bg-indigo-100 transition">
+                        <h3 class="text-lg font-semibold text-gray-900">Расписание звонков</h3>
+                        <p class="mt-2 text-gray-600">Управление шаблонами звонков и изменениями на дату</p>
+                    </a>
+
                 </div>
             </div>
         </div>
