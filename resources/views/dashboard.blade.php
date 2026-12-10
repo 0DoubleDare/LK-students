@@ -50,6 +50,7 @@
                             <p class="text-sm text-gray-600">Загрузка и статус моих документов</p>
                         </a>
                     @endif
+
                     {{-- Опросы и предложения (Добавили для всех) --}}
                     <a dusk="open-appeals-index-btn" href="{{ route('appeals.index') }}" class="block p-6 bg-blue-50 rounded-lg hover:bg-blue-100 transition">
                         <h4 class="font-semibold text-lg mb-2">Опросы и предложения</h4>
@@ -72,9 +73,10 @@
                         </a>
                     @endif
 
-                                        {{-- 5. Модерация достижений (классный руководитель, со счётчиком заявок) --}}
+                    {{-- 5. Модерация достижений (классный руководитель, со счётчиком заявок) --}}
                     <x-curator.achievement-moderation-card />
-                    {{-- 5. МОИ ЗАЯВКИ (Только для курсанта) --}}
+
+                    {{-- 6. МОИ ЗАЯВКИ НА СПРАВКИ (Только для курсанта) --}}
                     @if(Auth::user()->role === 'user')
                         <a href="{{ route('student.requests.index') }}" class="block p-6 bg-green-50 rounded-lg hover:bg-green-100 transition border border-green-200">
                             <h4 class="font-semibold text-lg mb-2">Мои заявки</h4>
@@ -82,7 +84,7 @@
                         </a>
                     @endif
 
-                    {{-- 6. ЗАЯВКИ НА СПРАВКИ (Только для учебного отделения) --}}
+                    {{-- 7. ЗАЯВКИ НА СПРАВКИ (Только для учебного отделения) --}}
                     @if(Auth::user()->role === 'study_office')
                         <a href="{{ route('study-office.requests.index') }}" class="block p-6 bg-teal-50 rounded-lg hover:bg-teal-100 transition border border-teal-200">
                             <h4 class="font-semibold text-lg mb-2">Заявки на справки</h4>
@@ -90,11 +92,12 @@
                         </a>
                     @endif
 
-                    {{--7. Расписание звонков--}}
+                    {{-- 8. Расписание звонков --}}
                     <a href="{{ route('bells.templates.index') }}" class="block p-6 bg-indigo-50 border border-indigo-100 rounded-lg hover:bg-indigo-100 transition">
                         <h3 class="text-lg font-semibold text-gray-900">Расписание звонков</h3>
                         <p class="mt-2 text-gray-600">Управление шаблонами звонков и изменениями на дату</p>
                     </a>
+
                 </div>
             </div>
         </div>
