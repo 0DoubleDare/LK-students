@@ -2,7 +2,7 @@ name: Use LK Students docker image in prod
 
 services:
   main_app:
-    image: ghcr.io/0DoubleDare/lk-students-practise:latest-dev
+    image: ghcr.io/0doubledare/lk-students-practise:latest-dev
     restart: always
     env_file:
       - .env
