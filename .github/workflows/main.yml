@@ -23,3 +23,7 @@ jobs:
       contents: read
       packages: write
     uses: ./.github/workflows/build.yml
+
+  deploy:
+    needs: build
+    uses: ./.github/workflows/deploy,yml
