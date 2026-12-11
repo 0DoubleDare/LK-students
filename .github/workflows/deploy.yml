@@ -16,11 +16,8 @@ jobs:
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
           port: ${{ secrets.SSH_PORT }}
-          source: | 
-            ./docker-compose.prod.yml
-            ./docker/nginx/default.conf
-          target: | 
-            /opt/lk-students-app
+          source: "docker-compose.prod.yml,docker/nginx/default.conf"
+          target: "/opt/lk-students-app"
 
       - name: Deploy with SSH
         uses: appleboy/ssh-action@v1.2.0
