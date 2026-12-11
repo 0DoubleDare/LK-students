@@ -5,22 +5,24 @@ services:
         build: .
         # ports:
             # - "8000:8000"
-        environment:
-            APP_NAME: LK-Students
-            APP_ENV: production
-            APP_DEBUG: true
-            # Не хардкодим секретный ключ.
-            # Вместо этого создайте переменную окружения
-            # APP_KEY значением которой вы можете взять прямо из вашего .env
-            # Плюсом можно прокинуть значение в Github Secrets
-            APP_KEY: ${APP_KEY}
-            DB_CONNECTION: mysql
-            DB_HOST: db
-            DB_PORT: 3306
-            DB_DATABASE: lk_students
-            DB_USERNAME: root
-            # Тоже секрет.
-            DB_PASSWORD: ${DB_PASSWORD}
+        # environment:
+            # APP_NAME: LK-Students
+            # APP_ENV: production
+            # APP_DEBUG: true
+            # # Не хардкодим секретный ключ.
+            # # Вместо этого создайте переменную окружения
+            # # APP_KEY значением которой вы можете взять прямо из вашего .env
+            # # Плюсом можно прокинуть значение в Github Secrets
+            # APP_KEY: ${APP_KEY}
+            # DB_CONNECTION: mysql
+            # DB_HOST: db
+            # DB_PORT: 3306
+            # DB_DATABASE: lk_students
+            # DB_USERNAME: root
+            # # Тоже секрет.
+            # DB_PASSWORD: ${DB_PASSWORD}
+        env_file:
+            - .env
         volumes:
             - public_assets:/var/www/html/public
             - storage_data:/var/www/html/storage
@@ -38,22 +40,26 @@ services:
         depends_on:
             - web
     db:
-        image: mysql:8.4
+        image: mariadb:11.4
         restart: unless-stopped
         ports:
             - "3307:3306"
-        environment:
-            MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-            MYSQL_DATABASE: lk_students
+        env_file:
+            - .env
+            - .env.database
+        # environment:
+            # MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+
+            # MYSQL_DATABASE: lk_students
         volumes:
-            - mysqldata:/var/lib/mysql
+            - mariadbdata:/var/lib/mysql
         healthcheck:
-            test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+            test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
             interval: 5s
             timeout: 5s
             retries: 10
 
 volumes:
-    mysqldata:
+    mariadbdata:
     public_assets:
     storage_data:
