@@ -1,7 +1,7 @@
 name: lk-students-production
 
 services:
-  main_app:
+  web:
     image: ghcr.io/0doubledare/lk-students-practise:latest-dev
     restart: always
     env_file:
@@ -15,7 +15,7 @@ services:
       - .env.database
     volumes:
      - public_assets:/var/www/html/public
-     - storage_assets:/var/www/html/storage
+     - storage_data:/var/www/html/storage
     depends_on:
       db:
         condition: service_healthy
@@ -46,7 +46,7 @@ services:
      timeout: 5s
      retries: 10
   
-  volumes:
-    mariadb_data:
-    storage_data:
-    public_assets:
+volumes:
+  mariadb_data:
+  storage_data:
+  public_assets:

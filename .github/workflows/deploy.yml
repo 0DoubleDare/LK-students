@@ -30,4 +30,5 @@ jobs:
             cd /opt/lk-students-app
             docker compose -f docker-compose.prod.yml pull
             docker compose -f docker-compose.prod.yml up -d
+            docker compose -f docker-compose.prod.yml exec web php artisan migrate
             docker image prune -f
