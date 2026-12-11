@@ -21,7 +21,6 @@ jobs:
             ./docker/nginx/default.conf
           target: | 
             /opt/lk-students-app
-            /opt/lk-students-app/docker/nginx
 
       - name: Deploy with SSH
         uses: appleboy/ssh-action@v1.2.0
