@@ -2,7 +2,8 @@ name: lk-students-production
 
 services:
   web:
-    image: ghcr.io/0doubledare/lk-students-practise:latest-dev
+    # Чтобы образ появился нужно прогнать пайплайн сборки первый раз. + Убедиться что у образа выставлено разрешение на чтение
+    image: ghcr.io/limoore21/lk-students-practise:latest-dev
     restart: always
     env_file:
       # .env из laravel
