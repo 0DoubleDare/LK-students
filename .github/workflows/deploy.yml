@@ -31,4 +31,8 @@ jobs:
             docker compose -f docker-compose.prod.yml pull
             docker compose -f docker-compose.prod.yml up -d
             docker compose -f docker-compose.prod.yml exec web php artisan migrate
+
+            # Чтобы команда не упала прогоните запуск сидеров 2 раза локально
+            docker compose -f docker-compose.prod.yml exec web php artisan db:seed
+
             docker image prune -f
